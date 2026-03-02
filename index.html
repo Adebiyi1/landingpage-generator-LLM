@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            padding: 40px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .preview-section {
+            padding: 40px;
+            background: white;
+            overflow-y: auto;
+            max-height: 100vh;
+            border-left: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .preview-section {
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .multi-select {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .multi-select label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .multi-select input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .preview-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .preview-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-button {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            width: auto;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .preview-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .download-buttons button {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Form Section -->
+        <div class="form-section">
+            <h1>🎨 Landing Page Generator</h1>
+            
+            <div id="message" class="message"></div>
+
+            <form id="generatorForm">
+                <div class="form-group">
+                    <label for="businessType">Business Type *</label>
+                    <input type="text" id="businessType" placeholder="e.g., SaaS, E-commerce, Agency" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="audience">Target Audience</label>
+                    <input type="text" id="audience" placeholder="e.g., Startups, Enterprises, Developers">
+                </div>
+
+                <div class="form-group">
+                    <label for="valueProposition">Value Proposition *</label>
+                    <textarea id="valueProposition" placeholder="What unique value do you offer?" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="cta">Call-to-Action</label>
+                    <input type="text" id="cta" placeholder="e.g., Get Started, Sign Up Free, Learn More">
+                </div>
+
+                <div class="form-group">
+                    <label for="layout">Layout Style</label>
+                    <select id="layout">
+                        <option value="saas">SaaS</option>
+                        <option value="web3">Web3</option>
+                        <option value="agency">Agency</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="styleMode">Styling Mode</label>
+                    <select id="styleMode">
+                        <option value="css">CSS (Modern + Responsive)</option>
+                        <option value="tailwind">Tailwind CSS</option>
+                        <option value="shadcn">shadcn/ui Components</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Pages to Include</label>
+                    <div class="multi-select">
+                        <label>
+                            <input type="checkbox" name="pages" value="home" checked> Home
+                        </label>
+                        <label>
+                            <input type="checkbox" name="pages" value="features"> Features
+                        </label>
+                        <label>
+                            <input type="checkbox" name="pages" value="pricing"> Pricing
+                        </label>
+                        <label>
+                            <input type="checkbox" name="pages" value="about"> About
+                        </label>
+                        <label>
+                            <input type="checkbox" name="pages" value="contact"> Contact
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit">Generate Landing Page</button>
+
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Generating your landing page...</p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <div class="preview-title">Preview</div>
+
+            <div class="preview-tabs">
+                <button class="tab-button active" data-tab="html">HTML</button>
+                <button class="tab-button" data-tab="css">CSS</button>
+                <button class="tab-button" data-tab="js">JS</button>
+                <button class="tab-button" data-tab="render">Render</button>
+            </div>
+
+            <div id="htmlTab" class="preview-content" style="display: block;">No HTML generated yet</div>
+            <div id="cssTab" class="preview-content" style="display: none;">No CSS generated yet</div>
+            <div id="jsTab" class="preview-content" style="display: none;">No JS generated yet</div>
+            <div id="renderTab" style="display: none;">
+                <iframe id="renderFrame" style="width: 100%; height: 400px; border: 1px solid #ddd; border-radius: 6px;"></iframe>
+            </div>
+
+            <div class="download-buttons" id="downloadButtons" style="display: none;">
+                <button type="button" onclick="downloadFile('html')">📥 HTML</button>
+                <button type="button" onclick="downloadFile('css')">📥 CSS</button>
+                <button type="button" onclick="downloadFile('js')">📥 JS</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let currentOutput = { html: '', css: '', js: '' };
+
+        // Form submission
+        document.getElementById('generatorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await generateLandingPage();
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const tab = e.target.dataset.tab;
+                
+                // Update active tab
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+
+                // Update content
+                document.querySelectorAll('.preview-content, #renderTab').forEach(el => el.style.display = 'none');
+                
+                if (tab === 'render') {
+                    renderPreview();
+                    document.getElementById('renderTab').style.display = 'block';
+                } else {
+                    document.getElementById(tab + 'Tab').style.display = 'block';
+                }
+            });
+        });
+
+        async function generateLandingPage() {
+            const form = document.getElementById('generatorForm');
+            const loading = form.querySelector('.loading');
+            const messageEl = document.getElementById('message');
+
+            // Get form data
+            const pages = Array.from(document.querySelectorAll('input[name="pages"]:checked'))
+                .map(el => el.value);
+
+            const data = {
+                business_type: document.getElementById('businessType').value,
+                audience: document.getElementById('audience').value || 'General Audience',
+                value_proposition: document.getElementById('valueProposition').value,
+                cta: document.getElementById('cta').value || 'Get Started',
+                layout: document.getElementById('layout').value,
+                style_mode: document.getElementById('styleMode').value,
+                pages: pages.length > 0 ? pages : ['home']
+            };
+
+            // Show loading
+            loading.style.display = 'block';
+            messageEl.classList.remove('show', 'success', 'error', 'warning');
+
+            try {
+                const response = await fetch(`${API_URL}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    currentOutput = {
+                        html: result.html || '',
+                        css: result.css || '',
+                        js: result.js || ''
+                    };
+
+                    // Update previews
+                    document.getElementById('htmlTab').textContent = currentOutput.html;
+                    document.getElementById('cssTab').textContent = currentOutput.css;
+                    document.getElementById('jsTab').textContent = currentOutput.js;
+                    document.getElementById('downloadButtons').style.display = 'flex';
+
+                    showMessage('✅ Landing page generated successfully!', 'success');
+                } else {
+                    showMessage(`❌ Error: ${result.detail || 'Generation failed'}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Connection error: ${error.message}. Make sure the API is running at ${API_URL}`, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderPreview() {
+            const frame = document.getElementById('renderFrame');
+            const html = currentOutput.html;
+            const css = currentOutput.css;
+            const js = currentOutput.js;
+
+            const fullHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>${css}</style>
+                </head>
+                <body>
+                    ${html}
+                    <script>${js}</script>
+                </body>
+                </html>
+            `;
+
+            frame.srcdoc = fullHTML;
+        }
+
+        function downloadFile(type) {
+            const content = currentOutput[type];
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+            element.setAttribute('download', `landing-page.${type === 'js' ? 'js' : type}`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function showMessage(text, type) {
+            const el = document.getElementById('message');
+            el.textContent = text;
+            el.classList.add('show', type);
+            setTimeout(() => el.classList.remove('show'), 5000);
+        }
+    </script>
+</body>
+</html>
